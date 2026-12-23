@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--a:#4f46e5;--bg:#f5f6fc;--card:#fff;--ink:#171a2e;--mut:#5b607a;--line:#dfe1ee}
+.dark{--bg:#121428;--card:#1c1f3a;--ink:#f0f1fb;--mut:#b0b4d0;--line:#343860}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 5vw;background:var(--card);border-bottom:1px solid var(--line)}
+nav b{margin-right:auto;font-size:20px}a{color:inherit;text-decoration:none}
+section{padding:52px 5vw}h1{font-size:clamp(34px,6vw,62px);line-height:1.08;margin:0 0 16px}h2{margin:0 0 20px;font-size:28px}
+.hero{background:linear-gradient(120deg,#3730a3,#7c3aed);color:#fff}.hero p{max-width:52ch}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--a);background:var(--a);color:#fff;border-radius:8px;padding:8px 14px}
+button.alt{background:var(--card);color:var(--ink)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,var(--a));border-radius:12px;padding:18px}
+.studio{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+@media(max-width:850px){.studio{grid-template-columns:1fr}}
+input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:6px;margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.scroll{overflow-x:auto}
+#paper{background:#fff;color:#1b1d2b;padding:36px;min-width:520px;font-size:13px;border-top:10px solid var(--a)}
+#paper h3{font-size:30px;margin:0;color:var(--a)}#paper img{max-height:60px;max-width:180px}
+table{width:100%;border-collapse:collapse;margin:20px 0}th,td{padding:8px;text-align:right;border-bottom:1px solid #ddd}
+th{background:var(--a);color:#fff}th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}tr{page-break-inside:avoid}
+.row{display:flex;justify-content:space-between;gap:20px}.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#paper.creative{border-top:0;border-left:18px solid var(--a)}
+#paper.minimal{border-top:1px solid #ddd}#paper.minimal th{background:#fff;color:#1b1d2b;border-bottom:2px solid #1b1d2b}
+#paper.elegant{font-family:Georgia,serif;border:4px double var(--a)}
+#toast{position:fixed;bottom:20px;right:20px;background:#171a2e;color:#fff;padding:10px 16px;border-radius:8px}#toast:empty{display:none}
+details{margin-bottom:8px}
+@media print{body{background:#fff}nav,section:not(#studio),#studio h2,#form,#saved,#toast{display:none!important}#studio{padding:0}.studio{display:block}#paper{min-width:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<nav><b>Invoice Pro</b><a href="#features">Features</a><a href="#studio">Create</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+<select id="theme" aria-label="Color theme" style="width:auto"><option value="#4f46e5">Indigo</option><option value="#0f766e">Teal</option><option value="#be123c">Crimson</option><option value="#8a6100">Gold</option><option value="#166534">Forest</option><option value="#374151">Graphite</option></select>
+<button class="alt" id="mode">Light / dark</button></nav>
+
+<section class="hero"><h1>Invoices that look as good<br>as your work.</h1><p>Fill in the details, watch your invoice take shape, then download it as a PDF.</p><a class="btn" href="#studio">Create invoice</a></section>
+
+<section id="features"><h2>Features</h2><div class="grid">
+<div class="card" style="--c:#0d9488"><b>Live preview</b><br>Every change appears on the invoice at once.</div>
+<div class="card" style="--c:#f59e0b"><b>Automatic totals</b><br>Discount, tax, shipping and balance are calculated for you.</div>
+<div class="card" style="--c:#f43f5e"><b>Four templates</b><br>Corporate, Creative, Minimal and Elegant.</div></div></section>
+
+<section id="studio"><h2>Invoice studio</h2><div class="studio">
+<div id="form" class="card">
+<label>Template<select data-k="tpl"><option>Corporate</option><option>Creative</option><option>Minimal</option><option>Elegant</option></select></label>
+<label>Logo<input type="file" id="logo" accept="image/*"></label>
+<div class="two"><label>Your business and address<textarea data-k="from"></textarea></label><label>Client and address<textarea data-k="to"></textarea></label>
+<label>Invoice number<input data-k="no"></label><label>Status<select data-k="status"><option>Draft</option><option>Unpaid</option><option>Paid</option><option>Overdue</option></select></label>
+<label>Issue date<input type="date" data-k="date"></label><label>Due date<input type="date" data-k="due"></label>
+<label>Currency<select data-k="cur"><option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select></label><label>Discount %<input type="number" min="0" max="100" data-k="disc"></label>
+<label>Tax %<input type="number" min="0" data-k="tax"></label><label>Shipping<input type="number" min="0" data-k="ship"></label>
+<label>Amount paid<input type="number" min="0" data-k="paid"></label></div>
+<label>Items: description, quantity, rate</label><div id="items"></div><button id="add" class="alt">Add item</button>
+<label>Bank details, notes and terms<textarea data-k="notes"></textarea></label>
+<div class="bar"><button id="pdf">Download PDF</button><button id="print" class="alt">Print</button><button id="save" class="alt">Save</button><button id="sample" class="alt">Load sample</button><button id="clear" class="alt">Clear</button></div></div>
+<div><div class="scroll"><div id="paper"></div></div><div id="saved" class="bar"></div></div></div></section>
+
+<section id="pricing"><h2>Pricing</h2><div class="grid">
+<div class="card" style="--c:#f59e0b"><b>Free: PKR 0</b><p>All tools on this page.</p><button data-plan="Free">Start free</button></div>
+<div class="card" style="--c:#f43f5e"><b>Pro: PKR 1,500 a month</b><p>Sample plan for cloud storage.</p><button data-plan="Pro">Ask about Pro</button></div>
+<div class="card" style="--c:#7c3aed"><b>Business: PKR 4,000 a month</b><p>Sample plan for teams.</p><button data-plan="Business">Ask about Business</button></div></div></section>
+
+<section id="faq"><h2>Questions</h2><details><summary>Where are my invoices saved?</summary>In this browser on this device. Clearing browser data removes them.</details><details><summary>Can I email an invoice?</summary>Download the PDF and attach it to your email.</details></section>
+
+<section id="contact"><h2>Contact</h2><form id="cf" style="max-width:480px"><label>Name<input required></label><label>Email<input type="email" required></label><label>Message<textarea id="msg" required></textarea></label><button>Check message (demo)</button></form><p><a href="#">Back to top</a></p></section>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),fields=[...document.querySelectorAll('[data-k]')];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let timer,d,list=get('ip-list',[]);
+const toast=m=>{$('#toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3000)};
+const blank=()=>({tpl:'Corporate',from:'',to:'',no:'INV-001',status:'Draft',date:new Date().toLocaleDateString('en-CA'),due:'',cur:'PKR',disc:0,tax:0,ship:0,paid:0,notes:'',logo:'',items:[{n:'',q:1,r:0}]});
+function load(x){d=structuredClone(x);fields.forEach(f=>f.value=d[f.dataset.k]);$('#logo').value='';rows();draw()}
+function rows(){$('#items').innerHTML=d.items.map((x,i)=>`<div class="item"><input aria-label="Description" data-i="${i}" data-f="n" value="${esc(x.n)}"><input aria-label="Quantity" type="number" min="0" data-i="${i}" data-f="q" value="${x.q}"><input aria-label="Rate" type="number" min="0" data-i="${i}" data-f="r" value="${x.r}"><button class="alt" data-del="${i}" aria-label="Remove item">×</button></div>`).join('')}
+function draw(){
+ const m=v=>new Intl.NumberFormat('en',{style:'currency',currency:d.cur}).format(v),n=v=>Math.max(0,+v||0);
+ const sub=d.items.reduce((s,x)=>s+n(x.q)*n(x.r),0),disc=sub*Math.min(n(d.disc),100)/100,tax=(sub-disc)*n(d.tax)/100,total=sub-disc+tax+n(d.ship);
+ $('#paper').className=d.tpl.toLowerCase();
+ $('#paper').innerHTML=`<div class="row"><div>${d.logo?`<img src="${d.logo}" alt="Logo">`:''}<div class="pre">${esc(d.from||'Your business')}</div></div><div style="text-align:right"><h3>Invoice</h3>${esc(d.no)}<br><b>${d.status}</b><br>Issued ${d.date}<br>Due ${d.due||'on receipt'}</div></div>
+ <p><b>Bill to</b></p><div class="pre">${esc(d.to||'Client name')}</div>
+ <table><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${d.items.map(x=>`<tr><td>${esc(x.n)}</td><td>${n(x.q)}</td><td>${m(n(x.r))}</td><td>${m(n(x.q)*n(x.r))}</td></tr>`).join('')}</table>
+ <div style="margin-left:auto;width:250px">${[['Subtotal',sub],['Discount',-disc],['Tax',tax],['Shipping',n(d.ship)],['Total',total],['Paid',n(d.paid)],['Balance due',total-n(d.paid)]].map(([a,v])=>`<div class="row"><span>${a}</span><b>${m(v)}</b></div>`).join('')}</div>
+ <p class="pre">${esc(d.notes)}</p><p style="margin-top:50px">Signature: ____________________</p>`;
+}
+function saved(){$('#saved').innerHTML=list.map((x,i)=>`<button class="alt" data-open="${i}">Open ${esc(x.no)}</button><button class="alt" data-remove="${i}" aria-label="Delete ${esc(x.no)}">×</button>`).join('')||'No saved invoices yet.'}
+const sure=b=>{if(b.dataset.sure)return true;const t=b.textContent;b.dataset.sure=1;b.textContent='Confirm?';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000);return false};
+$('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)d[t.dataset.k]=t.value;else if(t.dataset.f)d.items[t.dataset.i][t.dataset.f]=t.value;else return;draw()});
+$('#logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{d.logo=r.result;draw()};r.readAsDataURL(f)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.del){d.items.splice(s.del,1);rows();draw()}
+ if(s.open)load(list[s.open]);
+ if(s.remove&&sure(b)){list.splice(s.remove,1);put('ip-list',list);saved()}
+ if(s.plan){$('#msg').value=`I am interested in the ${s.plan} plan.`;$('#contact').scrollIntoView()}});
+$('#add').onclick=()=>{d.items.push({n:'',q:1,r:0});rows();draw()};
+$('#save').onclick=()=>{if(!d.no.trim())return toast('Enter an invoice number first.');const i=list.findIndex(x=>x.no===d.no);i<0?list.push(structuredClone(d)):list[i]=structuredClone(d);toast(put('ip-list',list)?'Invoice saved.':'Could not save: browser storage is unavailable.');saved()};
+$('#sample').onclick=()=>load({...blank(),from:'Sample Studio\nYour address',to:'Sample Client\nClient address',notes:'Payment due within 14 days.',tax:5,items:[{n:'Website design',q:1,r:60000},{n:'Monthly support',q:2,r:7500}]});
+$('#clear').onclick=e=>{if(sure(e.target)){load(blank());toast('Form cleared.')}};
+$('#print').onclick=()=>print();
+$('#pdf').onclick=async()=>{if(!window.html2pdf)return toast('PDF tool did not load. Use Print, then Save as PDF.');const p=$('#paper');p.style.minWidth='0';p.style.width='718px';try{await html2pdf().set({margin:10,filename:(d.no||'invoice')+'.pdf',html2canvas:{scale:2},jsPDF:{format:'a4'},pagebreak:{mode:['css','legacy']}}).from(p).save();toast('PDF downloaded.')}catch{toast('PDF failed. Use Print, then Save as PDF.')}p.style.minWidth=p.style.width=''};
+function look(){const c=$('#theme').value;document.documentElement.style.setProperty('--a',c);put('ip-look',[c,document.documentElement.classList.contains('dark')])}
+const [c,dark]=get('ip-look',['#4f46e5',false]);$('#theme').value=c;document.documentElement.classList.toggle('dark',dark);look();
+$('#theme').onchange=look;$('#mode').onclick=()=>{document.documentElement.classList.toggle('dark');look()};
+$('#cf').onsubmit=e=>{e.preventDefault();toast('Details look valid. Demo only: nothing was sent.')};
+load(blank());saved();
+</script></body></html>
